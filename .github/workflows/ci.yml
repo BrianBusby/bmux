@@ -867,6 +867,9 @@ jobs:
             -only-testing:bmuxTests/WorkspaceStressProfileTests \
             test
 
+      - name: Instrument PTY socket failure for diagnostic run
+        run: python3 scripts/pr257-pty-ci-diagnostic.py
+
       - name: Run unit tests
         env:
           BMUX_APP_HOST_PROCESS_DIAGNOSTICS: ${{ (github.event_name == 'pull_request' || inputs.app_host_process_diagnostics) && '1' || '0' }}

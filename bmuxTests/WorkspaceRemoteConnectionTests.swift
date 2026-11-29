@@ -4903,10 +4903,7 @@ final class CLINotifyProcessIntegrationTests: XCTestCase {
             )
         }
         guard result == 0 else {
-            let socketError = errno
-            let descriptorFlags = fcntl(fd, F_GETFD)
-            let stack = Thread.callStackSymbols.joined(separator: "\n")
-            throw NSError(domain: NSPOSIXErrorDomain, code: Int(socketError), userInfo: [NSLocalizedDescriptionKey: "setsockopt fd=\(fd) option=\(option) timeout=\(socketTimeout.tv_sec).\(socketTimeout.tv_usec) fdFlags=\(descriptorFlags): \(String(cString: strerror(socketError)))\n\(stack)"])
+            throw posixError("setsockopt")
         }
     }
 
