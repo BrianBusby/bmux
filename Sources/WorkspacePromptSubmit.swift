@@ -161,9 +161,19 @@ extension TabManager {
                 )
             }
         case .assistantFinal:
+            // A saved user prompt is stronger evidence than links in an assistant response.
+            // The saved prompt is workspace-wide, so only use it to repair a single-panel workspace.
+            if workspace.panels.count == 1,
+               let mention = Workspace.submittedPromptPullRequestMention(from: workspace.latestSubmittedMessage),
+               workspace.pullRequest?.url != mention.url {
+                refreshSubmittedPullRequestMentionIfNeeded(
+                    workspaceId: workspaceId,
+                    record: workspace.recordSubmittedPullRequestMention(workspace.latestSubmittedMessage, surfaceId: surfaceId)
+                )
+            }
             refreshSubmittedPullRequestMentionIfNeeded(
                 workspaceId: workspaceId,
-                record: workspace.recordSubmittedPullRequestMention(message, surfaceId: surfaceId)
+                record: workspace.recordAssistantPullRequestMention(message, surfaceId: surfaceId)
             )
             guard iMessageModeEnabled else {
                 return (false, false, originalIndex)
@@ -184,6 +194,18 @@ extension TabManager {
 }
 
 extension Workspace {
+    func recordAssistantPullRequestMention(_ message: String?, surfaceId: UUID?) -> SubmittedPromptPullRequestRecord {
+        let panelId = promptMentionPanelId(from: surfaceId) ?? focusedPanelId
+        if let panelId,
+           let existing = panelPullRequests[panelId],
+           sidebarMetadata.workContext(panelId: panelId).pullRequest?.source == .promptMention,
+           let mention = Self.submittedPromptPullRequestMention(from: message),
+           (existing.number != mention.number || existing.url != mention.url) {
+            return SubmittedPromptPullRequestRecord(recorded: false, panelId: panelId, mention: nil)
+        }
+        return recordSubmittedPullRequestMention(message, surfaceId: surfaceId, source: .assistantMention)
+    }
+
     static func conversationMessagePreview(from message: String?, maxLength: Int = 240) -> String? {
         guard let message else { return nil }
         let collapsed = message
@@ -196,13 +218,19 @@ extension Workspace {
     }
 
     @discardableResult
-    func recordSubmittedPullRequestMention(_ message: String?, surfaceId: UUID?) -> SubmittedPromptPullRequestRecord {
+    func recordSubmittedPullRequestMention(
+        _ message: String?,
+        surfaceId: UUID?,
+        source: WorkspaceWorkContextSource = .promptMention
+    ) -> SubmittedPromptPullRequestRecord {
         guard let panelId = promptMentionPanelId(from: surfaceId) ?? focusedPanelId else {
             return SubmittedPromptPullRequestRecord(recorded: false, panelId: nil, mention: nil)
         }
         let recordedBranchIntent = recordSubmittedBranchIntent(message)
         if let mention = Self.submittedPromptPullRequestMention(from: message) {
-            recordSubmittedPullRequestIntent(number: mention.number)
+            if source == .promptMention {
+                recordSubmittedPullRequestIntent(number: mention.number)
+            }
             updatePanelPullRequest(
                 panelId: panelId,
                 number: mention.number,
@@ -210,14 +238,16 @@ extension Workspace {
                 url: mention.url,
                 status: .open,
                 bindToCurrentBranch: false,
-                source: .promptMention
+                source: source
             )
             return SubmittedPromptPullRequestRecord(recorded: true, panelId: panelId, mention: mention)
         }
         guard let number = Self.submittedPromptPullRequestNumber(from: message) else {
             return SubmittedPromptPullRequestRecord(recorded: recordedBranchIntent, panelId: panelId, mention: nil)
         }
-        recordSubmittedPullRequestIntent(number: number)
+        if source == .promptMention {
+            recordSubmittedPullRequestIntent(number: number)
+        }
         guard let existing = existingPullRequestForPromptMention(number: number, panelId: panelId) else {
             return SubmittedPromptPullRequestRecord(recorded: true, panelId: panelId, mention: nil)
         }
@@ -233,7 +263,7 @@ extension Workspace {
             status: existing.status,
             isStale: false,
             bindToCurrentBranch: false,
-            source: .promptMention
+            source: source
         )
         return SubmittedPromptPullRequestRecord(recorded: true, panelId: panelId, mention: nil)
     }
@@ -300,6 +330,7 @@ extension Workspace {
         let range = NSRange(location: 0, length: nsMessage.length)
         for match in regex.matches(in: message, range: range) {
             guard match.numberOfRanges == 4,
+                  !isTruncatedPullRequestNumber(in: nsMessage, range: match.range(at: 3)),
                   let number = Int(nsMessage.substring(with: match.range(at: 3))),
                   expectedNumber == nil || expectedNumber == number else {
                 continue
@@ -327,6 +358,7 @@ extension Workspace {
         let range = NSRange(location: 0, length: nsMessage.length)
         for match in regex.matches(in: message, range: range) {
             guard match.numberOfRanges == 2,
+                  !isTruncatedPullRequestNumber(in: nsMessage, range: match.range(at: 1)),
                   let number = Int(nsMessage.substring(with: match.range(at: 1))),
                   expectedNumber == nil || expectedNumber == number else {
                 continue
@@ -334,6 +366,13 @@ extension Workspace {
             return number
         }
         return nil
+    }
+
+    nonisolated private static func isTruncatedPullRequestNumber(in message: NSString, range: NSRange) -> Bool {
+        let end = NSMaxRange(range)
+        guard end < message.length else { return false }
+        let suffix = message.substring(from: end)
+        return suffix.hasPrefix("…") || suffix.hasPrefix("...")
     }
 
     nonisolated static func submittedPromptBranchMention(from message: String?) -> String? {
