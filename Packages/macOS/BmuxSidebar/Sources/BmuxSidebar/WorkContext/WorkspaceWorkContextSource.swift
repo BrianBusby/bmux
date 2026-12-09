@@ -3,8 +3,11 @@ public enum WorkspaceWorkContextSource: String, Equatable, Sendable {
     /// The value was projected from existing sidebar metadata.
     case sidebarMetadata
 
-    /// The value was parsed from a submitted prompt or conversation message.
+    /// The value was parsed from a submitted user prompt.
     case promptMention
+
+    /// The value was parsed from an assistant response.
+    case assistantMention
 
     /// The value was reported by git branch observation.
     case gitBranchReport

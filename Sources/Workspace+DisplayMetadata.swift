@@ -13,6 +13,8 @@ private extension WorkspaceWorkContextSource {
             return 4
         case .promptMention:
             return 3
+        case .assistantMention:
+            return 2
         case .pullRequestLookup, .gitBranchReport, .branchName:
             return 2
         case .sidebarMetadata, .unknown:
@@ -33,7 +35,7 @@ private extension WorkspaceWorkContextSource {
         switch self {
         case .pullRequestLookup, .gitBranchReport, .branchName:
             return true
-        case .manual, .promptMention, .sidebarMetadata, .unknown:
+        case .manual, .promptMention, .assistantMention, .sidebarMetadata, .unknown:
             return false
         }
     }
