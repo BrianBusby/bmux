@@ -130,7 +130,7 @@ struct WorkspaceReferenceCardView<Footer: View>: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .allowsHitTesting(false)
                 }
-                if let branchStatus {
+                if let branchStatus = card.branchStatus {
                     Text(branchStatus)
                         .font(.system(size: theme.typography(.body).pointSize, design: .monospaced))
                         .foregroundStyle(color(.textSecondary))
@@ -140,15 +140,6 @@ struct WorkspaceReferenceCardView<Footer: View>: View {
             }
             footer
         }
-    }
-
-    private var branchStatus: String? {
-        let status = card.isDirty.map {
-            String(localized: $0 ? "sidebar.workspace.card.uncommittedChanges" : "sidebar.workspace.card.clean",
-                   defaultValue: $0 ? "uncommitted changes" : "clean")
-        }
-        let pieces = [card.branch, status].compactMap { $0 }
-        return pieces.isEmpty ? nil : pieces.joined(separator: " · ")
     }
 
     @ViewBuilder
