@@ -37,7 +37,18 @@ struct WorkspaceWorkbenchShell<LiveSurface: View>: View {
                     model: explorerCoordinator, isEmbedded: true)
                     .transition(.opacity)
             } else {
-                liveSurface().transition(.opacity)
+                let selectedWorkspaces = tabManager.selectedWorkspace.map { [$0] } ?? []
+                WorkspaceReferenceCardScope(
+                    workspaces: selectedWorkspaces,
+                    project: { WorkspaceReferenceCardSnapshot(workspace: $0, tabManager: tabManager) }
+                ) { cards in
+                    WorkspaceRepositoryLabelScope(workspaces: selectedWorkspaces) { names in
+                        liveSurface()
+                            .environment(\.agentSessionWorkspaceCard, cards.first)
+                            .environment(\.agentSessionWorkspaceRepositoryName, cards.first.flatMap { names[$0.id] })
+                            .transition(.opacity)
+                    }
+                }
             }
         } headerAction: {
             viewSwitchButton
@@ -56,11 +67,7 @@ struct WorkspaceWorkbenchShell<LiveSurface: View>: View {
                 tabManager.tabs.filter { visible.contains($0.id) }
             } ?? tabManager.tabs,
             projectCard: { workspace in
-                let provenance = tabManager.workProvenanceRuntime?.workspaceDisplayCurrentStateSnapshot(for: workspace)
-                let title = tabManager.sidebarWorkspaceTitleResolution(for: workspace,
-                    provenanceDisplaySnapshot: provenance).title
-                return WorkspaceReferenceCardSnapshot(workspace: workspace, provenance: provenance,
-                    workspaceTitle: title)
+                WorkspaceReferenceCardSnapshot(workspace: workspace, tabManager: tabManager)
             },
             selectedWorkspaceID: tabManager.selectedTabId,
             selectedWorkspaceTitle: tabManager.selectedWorkspace?.title,

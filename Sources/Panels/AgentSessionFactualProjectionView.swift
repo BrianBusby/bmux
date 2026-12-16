@@ -44,6 +44,8 @@ struct AgentSessionFactualProjectionView: View {
     var sessionTitle: String?
     var sessionDescription: String?
 
+    @Environment(\.agentSessionWorkspaceCard) private var workspaceCard
+    @Environment(\.agentSessionWorkspaceRepositoryName) private var workspaceRepositoryName
     @Environment(\.colorScheme) private var colorScheme
     private var theme: MatteTheme { MatteTheme(colorScheme: colorScheme) }
     @State private var selectedPrimaryTabs: [UUID?: AgentSessionFactualProjectionMode] = [:]
@@ -135,7 +137,7 @@ struct AgentSessionFactualProjectionView: View {
 
     private var contentPane: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(workspaceLabel ?? String(localized: "agentSession.factual.workspaceUnavailable", defaultValue: "Workspace unavailable"))
+            Text(workspaceRepositoryName ?? workspaceLabel ?? String(localized: "agentSession.factual.workspaceUnavailable", defaultValue: "Workspace unavailable"))
                 .matteTypography(.body, theme: theme).foregroundStyle(Color.bmuxTextTertiary)
             Text(sessionTitle ?? String(localized: "agentSession.factual.sessionUnavailable", defaultValue: "Session unavailable"))
                 .matteTypography(.workspaceHeading, theme: theme).foregroundStyle(Color.bmuxTextPrimary)
@@ -145,6 +147,11 @@ struct AgentSessionFactualProjectionView: View {
                     .matteTypography(.body, theme: theme)
                     .foregroundStyle(Color.bmuxTextTertiary)
                     .padding(.top, 4)
+            }
+            if let workspaceCard {
+                AgentSessionWorkspaceHeaderDetails(card: workspaceCard, title: sessionTitle, description: sessionDescription,
+                    onOpenLink: { BrowserExternalLinkOpener().openWebLink($0) })
+                    .padding(.top, 8)
             }
             AgentSessionPrimaryTabs(selected: selectedPrimaryTab, onSelect: { selectedPrimaryTab = $0 },
                                     modes: liveChatContent == nil ? AgentSessionFactualProjectionMode.allCases.filter { $0 != .turn } : AgentSessionFactualProjectionMode.allCases,
