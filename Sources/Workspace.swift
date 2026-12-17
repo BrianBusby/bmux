@@ -143,7 +143,12 @@ extension Workspace {
             progress: progressSnapshot,
             gitBranch: gitBranchSnapshot,
             remote: remoteConfiguration?.sessionSnapshot(),
-            environment: workspaceEnvironment.isEmpty ? nil : workspaceEnvironment
+            environment: workspaceEnvironment.isEmpty ? nil : workspaceEnvironment,
+            pullRequestActivity: pullRequestActivity.map {
+                .init(url: $0.url, lastMentionedAt: pullRequestActivityDates[$0.url] ?? .distantPast,
+                      title: $0.title, label: $0.label, ownerLogin: $0.ownerLogin, ownerURL: $0.ownerURL,
+                      ownerAvatarURL: $0.ownerAvatarURL, status: $0.status.rawValue, branch: $0.branch)
+            }
         )
     }
 
@@ -160,6 +165,8 @@ extension Workspace {
            sessionRestoreIdentityExclusions.shouldAdopt(persistedStableId) {
             stableId = persistedStableId
         }
+
+        restorePullRequestActivity(snapshot.pullRequestActivity ?? [])
 
         restoredTerminalScrollbackByPanelId.removeAll(keepingCapacity: false)
 #if DEBUG
@@ -2312,6 +2319,15 @@ final class Workspace: Identifiable, ObservableObject {
     var workspaceDisplayExplicitClearedFields: [String] { pendingWorkspaceDisplayClearedFields.sorted() }
     func markWorkspaceDisplayFieldsExplicitlyCleared(_ fields: [String]) { pendingWorkspaceDisplayClearedFields.formUnion(fields) }
     func markWorkspaceDisplayFieldsKnown(_ fields: [String]) { pendingWorkspaceDisplayClearedFields.subtract(fields) }
+    var isReplayingPullRequestActivity = false
+    var pullRequestActivity: [SidebarPullRequestState] = [] {
+        didSet {
+            if !isReplayingPullRequestActivity {
+                publishSidebarImmediateObservationChangeIfNeeded(oldValue: oldValue, newValue: pullRequestActivity)
+            }
+        }
+    }
+    var pullRequestActivityDates: [URL: Date] = [:]
     var workspacePromptPullRequestIntentNumbers: Set<Int> = []
     var workspacePromptBranchIntentNames: Set<String> = []
     @Published var surfaceListeningPorts: [UUID: [Int]] = [:]
@@ -5232,36 +5248,6 @@ final class Workspace: Identifiable, ObservableObject {
             orderedPanelIds: localPanelIds,
             includeFallback: panelIds.isEmpty || localPanelIds.count == panelIds.count
         ).first
-    }
-
-    func sidebarPullRequestsInDisplayOrder(orderedPanelIds: [UUID]) -> [SidebarPullRequestState] {
-        let validPanelPullRequests = panelPullRequests.filter { panelId, state in
-            if usesRemoteDirectoryProvenance, effectivePanelDirectory(panelId: panelId) == nil {
-                return false
-            }
-            if sidebarMetadata.workContext(panelId: panelId).pullRequest?.source == .promptMention {
-                return true
-            }
-            let scopedDirectory = currentDirectory.lowercased()
-            let matchesScopedWorktree = scopedDirectory.contains("pr-\(state.number)")
-                || scopedDirectory.contains("pull-\(state.number)")
-            guard let pullRequestBranch = state.branch?.normalizedSidebarBranchName else {
-                return true
-            }
-            if matchesScopedWorktree {
-                return true
-            }
-            return reportedPanelGitBranch(panelId: panelId)?.branch.normalizedSidebarBranchName == pullRequestBranch
-        }
-        return SidebarBranchOrdering().orderedUniquePullRequests(
-            orderedPanelIds: orderedPanelIds,
-            panelPullRequests: validPanelPullRequests,
-            fallbackPullRequest: nil
-        )
-    }
-
-    func sidebarPullRequestsInDisplayOrder() -> [SidebarPullRequestState] {
-        sidebarPullRequestsInDisplayOrder(orderedPanelIds: sidebarOrderedPanelIds())
     }
 
     @discardableResult

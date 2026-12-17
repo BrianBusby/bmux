@@ -229,29 +229,11 @@ struct SessionSidebarSnapshot: Codable, Sendable {
     var width: Double?
 }
 
-struct SessionStatusEntrySnapshot: Codable, Sendable {
-    var key: String
-    var value: String
-    var icon: String?
-    var color: String?
-    var timestamp: TimeInterval
-}
-
 struct SessionLogEntrySnapshot: Codable, Sendable {
     var message: String
     var level: String
     var source: String?
     var timestamp: TimeInterval
-}
-
-struct SessionProgressSnapshot: Codable, Sendable {
-    var value: Double
-    var label: String?
-}
-
-struct SessionGitBranchSnapshot: Codable, Sendable {
-    var branch: String
-    var isDirty: Bool
 }
 
 enum SurfaceResumeApprovalPolicy: String, Codable, CaseIterable, Sendable {
@@ -1826,6 +1808,19 @@ struct SessionWorkspaceSnapshot: Codable, Sendable {
     /// User-defined per-workspace environment variables (issue #5995). Optional
     /// with a `nil` default so manifests written before this field decode cleanly.
     var environment: [String: String]? = nil
+    struct PullRequestActivity: Codable, Sendable {
+        let url: URL
+        let lastMentionedAt: Date
+        var title: String? = nil
+        var label: String? = nil
+        var ownerLogin: String? = nil
+        var ownerURL: URL? = nil
+        var ownerAvatarURL: URL? = nil
+        var status: String? = nil
+        var branch: String? = nil
+    }
+    /// PR identities and their latest observed activity, retained across restoration.
+    var pullRequestActivity: [PullRequestActivity]? = nil
 }
 
 extension SessionWorkspaceSnapshot: WorkspaceSessionRemoteRestoreSnapshot {}

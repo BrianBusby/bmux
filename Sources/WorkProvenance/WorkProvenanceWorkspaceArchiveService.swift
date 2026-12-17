@@ -64,6 +64,64 @@ actor WorkProvenanceWorkspaceArchiveService {
         ))
     }
 
+    /// Returns retained conversation evidence for workspace PR history. PE may report partial coverage.
+    func pullRequestConversationEvidence(stableWorkspaceID: UUID) async throws -> [(Date, String)] {
+        var evidence: [(Date, String)] = []
+        var cursor: String?
+        var seenCursors: Set<String> = []
+        repeat {
+            try Task.checkCancellation()
+            let page = try await workspaceSessions(stableWorkspaceID: stableWorkspaceID, limit: 100, cursor: cursor)
+            guard page.workspaceID.caseInsensitiveCompare(stableWorkspaceID.uuidString) == .orderedSame else {
+                throw WorkspaceArchivePaginationError.workspaceIdentityMismatch
+            }
+            for session in page.sessions {
+                try Task.checkCancellation()
+                let response = try await client.factualSessionProjection(.init(sessionID: session.id, turnLimit: 1))
+                guard response.sessionID == session.id, let snapshot = response.snapshot,
+                      snapshot.session.id == session.id else { continue }
+                func collect(_ turn: ProvenanceFactualSessionProjectionTurnSnapshot) {
+                    if let prompt = turn.submittedPrompt, let mentions = Self.pullRequestMentionText(prompt.text) {
+                        evidence.append((prompt.submittedAt, mentions))
+                    }
+                    evidence.append(contentsOf: turn.assistantMessages.compactMap { message in
+                        Self.pullRequestMentionText(message.text).map { (message.completedAt, $0) }
+                    })
+                    evidence.append(contentsOf: turn.completedCommands.compactMap { command in
+                        Self.pullRequestMentionText(command.command).map { (command.completedAt, $0) }
+                    })
+                }
+                var loaded = Set(snapshot.turns.map { $0.turn.id })
+                snapshot.turns.forEach(collect)
+                if let latest = snapshot.latestTurn, loaded.insert(latest.turn.id).inserted {
+                    collect(latest)
+                }
+                for reference in snapshot.priorTurns where !loaded.contains(reference.turnID) {
+                    try Task.checkCancellation()
+                    let detail = try await client.factualSessionTurnDetail(.init(turnID: reference.turnID))
+                    guard detail.sessionID == session.id, let turn = detail.turnDetail,
+                          turn.turn.sessionID == session.id else { continue }
+                    collect(turn)
+                }
+            }
+            cursor = page.nextCursor
+            if let cursor, !seenCursors.insert(cursor).inserted { throw WorkspaceArchivePaginationError.repeatedCursor }
+        } while cursor != nil
+        return evidence.sorted { $0.0 < $1.0 }
+    }
+
+    private static let pullRequestMentionRegex = try? NSRegularExpression(
+        pattern: #"(?i)https?://github\.com/[^/\s"'<>]+/[^/\s"'<>]+/pull/[0-9]+|\b(?:PR|pull request|pull)\s*#?\s*[0-9]+|\bgh\s+pr\s+(?:checkout|view|diff|review|merge|checks)\s+[0-9]+"#
+    )
+
+    private static func pullRequestMentionText(_ text: String) -> String? {
+        guard let regex = pullRequestMentionRegex else { return nil }
+        let value = text as NSString
+        let matches = regex.matches(in: text, range: NSRange(location: 0, length: value.length))
+        let mentions = matches.map { value.substring(with: $0.range) }
+        return mentions.isEmpty ? nil : mentions.joined(separator: " ")
+    }
+
     func sessionEvidence(sessionID: String) async throws -> (
         ProvenanceFactualSessionProjectionResponse, ProvenanceSessionOutcomeResponse
     ) {
@@ -164,4 +222,5 @@ actor WorkProvenanceWorkspaceArchiveService {
 
 private enum WorkspaceArchivePaginationError: Error {
     case repeatedCursor
+    case workspaceIdentityMismatch
 }

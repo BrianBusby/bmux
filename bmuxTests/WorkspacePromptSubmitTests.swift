@@ -544,7 +544,7 @@ struct WorkspacePromptSubmitTests {
         return try #require(workspace.panelPullRequests[panelId])
     }
 
-    @Test func testAssistantFinalMessageReplacesStalePullRequestMentionWhenIMessageModeDisabled() throws {
+    @Test func testAssistantFinalMessageUpdatesPanelAndRetainsPriorPullRequestWhenIMessageModeDisabled() throws {
         let manager = TabManager()
         let workspace = manager.tabs[0]
         let panelId = try #require(workspace.focusedPanelId)
@@ -575,7 +575,7 @@ struct WorkspacePromptSubmitTests {
         #expect(pullRequest.url.absoluteString == "https://github.com/CompanyCam/companycam-mobile/pull/10379")
         #expect(pullRequest.branch == nil)
         #expect(workspace.latestConversationMessage == nil)
-        #expect(workspace.sidebarPullRequestsInDisplayOrder().map(\.number) == [10379])
+        #expect(workspace.sidebarPullRequestsInDisplayOrder().map(\.number) == [10379, 10356])
     }
 
     @Test func testFeedPromptSubmitEventExtractsToolInputMessage() throws {

@@ -47,6 +47,15 @@ struct ConnectedPromptResourceProjectionTests {
         #expect(fixture.workspace.customTitle == fixture.originalTitle)
     }
 
+    @Test func transcriptOnlyPromptsKeepEveryMentionInActivityOrder() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        await fixture.ingest("Review https://github.com/CompanyCam/companycam-mobile/pull/11713 and https://github.com/CompanyCam/companycam-mobile/pull/11714", offset: 1)
+        await fixture.ingest("Revisit PR #11713", offset: 2)
+        await fixture.ingest("Review https://github.com/CompanyCam/companycam-mobile/pull/11714", offset: 1)
+        #expect(fixture.workspace.sidebarPullRequestsInDisplayOrder().map(\.number) == [11713, 11714])
+    }
+
     @Test func replayAndOlderBackfillDoNotRepeatLookupOrReplaceNewerPrompt() async throws {
         let fixture = try Fixture()
         defer { fixture.remove() }

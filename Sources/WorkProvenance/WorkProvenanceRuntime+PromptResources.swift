@@ -21,11 +21,15 @@ extension WorkProvenanceRuntime {
         }
         return WorkProvenancePromptWorkspaceActions(
             stableWorkspaceID: stableID, surfaceID: surfaceID, isCurrent: isCurrent,
+            recordActivity: { [weak workspace] evidence in
+                guard isCurrent() else { return }
+                workspace?.replayPullRequestActivity(evidence)
+            },
             applyResources: { [weak workspace, weak manager] prompt in
                 guard isCurrent(), let workspace, let manager else { return false }
                 manager.refreshSubmittedPullRequestMentionIfNeeded(
                     workspaceId: workspace.id,
-                    record: workspace.recordSubmittedPullRequestMention(prompt, surfaceId: surfaceID)
+                    record: workspace.recordSubmittedPullRequestMention(prompt, surfaceId: surfaceID, recordActivity: false)
                 )
                 return true
             }

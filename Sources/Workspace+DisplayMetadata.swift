@@ -247,6 +247,17 @@ extension Workspace {
             branch: resolvedBranch,
             isStale: isStale
         )
+        if let index = pullRequestActivity.firstIndex(where: { $0.url.absoluteString.caseInsensitiveCompare(state.url.absoluteString) == .orderedSame }) {
+            let oldURL = pullRequestActivity[index].url
+            if oldURL != state.url, let date = pullRequestActivityDates.removeValue(forKey: oldURL) {
+                pullRequestActivityDates[state.url] = date
+            }
+            pullRequestActivity[index] = state
+        } else {
+            // A GitHub metadata refresh is not evidence of recent work.
+            pullRequestActivityDates[state.url] = .distantPast
+            pullRequestActivity.append(state)
+        }
         var displayMetadataChanged = false
         if existing != state {
             markWorkspaceDisplayFieldsKnown(["pull_request"])

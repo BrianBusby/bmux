@@ -150,7 +150,9 @@ extension TabManager {
             _ = workspace.recordPromptNavigationBookmark(surfaceId: surfaceId, message: message)
             refreshSubmittedPullRequestMentionIfNeeded(
                 workspaceId: workspaceId,
-                record: workspace.recordSubmittedPullRequestMention(message, surfaceId: surfaceId)
+                record: workspace.recordSubmittedPullRequestMention(
+                    message, surfaceId: surfaceId, deferActivityNotification: true
+                )
             )
             messageRecorded = workspace.recordSubmittedMessage(message, sessionID: sessionID)
             if messageRecorded {
@@ -196,19 +198,30 @@ extension Workspace {
     }
 
     @discardableResult
-    func recordSubmittedPullRequestMention(_ message: String?, surfaceId: UUID?) -> SubmittedPromptPullRequestRecord {
+    func recordSubmittedPullRequestMention(
+        _ message: String?, surfaceId: UUID?, recordActivity: Bool = true,
+        deferActivityNotification: Bool = false
+    ) -> SubmittedPromptPullRequestRecord {
+        if deferActivityNotification { isReplayingPullRequestActivity = true }
+        defer { if deferActivityNotification { isReplayingPullRequestActivity = false } }
         guard let panelId = promptMentionPanelId(from: surfaceId) ?? focusedPanelId else {
             return SubmittedPromptPullRequestRecord(recorded: false, panelId: nil, mention: nil)
         }
         let recordedBranchIntent = recordSubmittedBranchIntent(message)
+        if recordActivity { recordPullRequestActivity(in: message) }
         if let mention = Self.submittedPromptPullRequestMention(from: message) {
             recordSubmittedPullRequestIntent(number: mention.number)
+            let known = sidebarPullRequestsInDisplayOrder().first { $0.url.absoluteString.caseInsensitiveCompare(mention.url.absoluteString) == .orderedSame }
             updatePanelPullRequest(
                 panelId: panelId,
                 number: mention.number,
-                label: "PR",
+                title: known?.title,
+                label: known?.label ?? "PR",
                 url: mention.url,
-                status: .open,
+                ownerLogin: known?.ownerLogin,
+                ownerURL: known?.ownerURL,
+                ownerAvatarURL: known?.ownerAvatarURL,
+                status: known?.status ?? .open,
                 bindToCurrentBranch: false,
                 source: .promptMention
             )

@@ -4,6 +4,15 @@ This file is the live handoff index for context-efficiency, provenance, and
 handoff work. Volatile project-state facts are generated from manifests and must
 not be maintained here.
 
+The workspace PR activity follow-up is under implementation on `workspace-pr-activity`.
+It retains PR URLs, display metadata, and observed activity timestamps in workspace
+restore snapshots and replays linked session evidence where available; historical
+capture is partial. Transcript-only prompts update activity using their source time.
+The affected prompt and activity suites passed 37 tests; the metadata and
+transcript follow-up passed 22 focused tests. History-read performance
+and dogfood remain open. Command-only activity is recovered from retained session
+evidence on reload; live command-only recency updates are not yet covered.
+
 The session and turn visibility initiative is registered in Project Truth. Its
 [baseline record](../planning/session-visibility.md) tracks the initial source map,
 controlled probe, six dependent gates, and unverified native behavior. The
