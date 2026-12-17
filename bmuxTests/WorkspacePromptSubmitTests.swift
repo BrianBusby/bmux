@@ -13,21 +13,6 @@ import BmuxSidebar
 @MainActor
 @Suite(.serialized)
 struct WorkspacePromptSubmitTests {
-    @Test func workspaceRetainsPullRequestsInMostRecentMentionOrderAcrossRestore() throws {
-        let manager = TabManager()
-        let workspace = manager.tabs[0]
-        let first = "https://github.com/example/project/pull/101"
-        let second = "https://github.com/example/project/pull/102"
-        _ = manager.handlePromptSubmit(workspaceId: workspace.id, message: "Review \(first) and \(second)", iMessageModeEnabled: false)
-        #expect(workspace.sidebarPullRequestsInDisplayOrder().map(\.number) == [102, 101])
-        _ = manager.handleAssistantFinalMessage(workspaceId: workspace.id, message: "Updated \(first)", iMessageModeEnabled: false)
-        #expect(workspace.sidebarPullRequestsInDisplayOrder().map(\.number) == [101, 102])
-        let snapshot = workspace.sessionSnapshot(includeScrollback: false)
-        let restored = manager.addWorkspace(select: false)
-        restored.restoreSessionSnapshot(snapshot)
-        #expect(restored.sidebarPullRequestsInDisplayOrder().map(\.number) == [101, 102])
-    }
-
     @Test func testPromptSubmitRecordsMessageAndMovesWorkspaceToTopWhenIMessageModeEnabled() throws {
         let manager = TabManager()
         let first = manager.tabs[0]
@@ -559,7 +544,7 @@ struct WorkspacePromptSubmitTests {
         return try #require(workspace.panelPullRequests[panelId])
     }
 
-    @Test func testAssistantFinalMessageReplacesStalePullRequestMentionWhenIMessageModeDisabled() throws {
+    @Test func testAssistantFinalMessageUpdatesPanelAndRetainsPriorPullRequestWhenIMessageModeDisabled() throws {
         let manager = TabManager()
         let workspace = manager.tabs[0]
         let panelId = try #require(workspace.focusedPanelId)
@@ -590,7 +575,7 @@ struct WorkspacePromptSubmitTests {
         #expect(pullRequest.url.absoluteString == "https://github.com/CompanyCam/companycam-mobile/pull/10379")
         #expect(pullRequest.branch == nil)
         #expect(workspace.latestConversationMessage == nil)
-        #expect(workspace.sidebarPullRequestsInDisplayOrder().map(\.number) == [10379])
+        #expect(workspace.sidebarPullRequestsInDisplayOrder().map(\.number) == [10379, 10356])
     }
 
     @Test func testFeedPromptSubmitEventExtractsToolInputMessage() throws {

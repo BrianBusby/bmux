@@ -25,6 +25,8 @@ final class WorkProvenanceRuntime {
         resolveWorkspace: { [weak self] in self?.promptWorkspaceActions(workspaceID: $0, surfaceID: $1) },
         refreshDisplay: { [weak self] in self?.refreshWorkspaceDisplayCurrentState(stableWorkspaceIDs: [$0]) }
     )
+    private var pullRequestHistoryRequested: Set<UUID> = []
+    private var pullRequestHistoryTail: Task<Void, Never>?
     private var directoryObservationTask: Task<Void, Never>?
     private var titleObservationTask: Task<Void, Never>?
     private var displayMetadataObservationTask: Task<Void, Never>?
@@ -202,6 +204,8 @@ final class WorkProvenanceRuntime {
         executionTelemetryProjectionService = nil
         backgroundTasksByID.values.forEach { $0.cancel() }
         backgroundTasksByID.removeAll()
+        pullRequestHistoryTail = nil
+        pullRequestHistoryRequested.removeAll()
         tabManager = nil
         lifecycleState = .stopped
     }
@@ -236,6 +240,7 @@ final class WorkProvenanceRuntime {
         guard acceptsObservationProducerWork else { return }
         promptEvidenceCoordinator.prune()
         guard let observationService else { return }
+        for workspace in workspaces { restorePullRequestHistory(for: workspace) }
         let snapshots = workspaces.map(WorkProvenanceWorkspaceSnapshot.init(workspace:))
         let stableWorkspaceIDs = snapshots.map(\.stableWorkspaceID)
         trackBackgroundTask(Task { [weak self] in
@@ -244,6 +249,31 @@ final class WorkProvenanceRuntime {
                 self?.refreshWorkspaceDisplayCurrentState(stableWorkspaceIDs: stableWorkspaceIDs)
             }
         })
+    }
+
+    private func restorePullRequestHistory(for workspace: Workspace) {
+        let stableID = workspace.stableId
+        guard let workspaceArchiveService, pullRequestHistoryRequested.insert(stableID).inserted else { return }
+        let previous = pullRequestHistoryTail
+        let task = Task { [weak self, weak workspace] in
+            await previous?.value
+            guard !Task.isCancelled else { return }
+            do {
+                let evidence = try await workspaceArchiveService.pullRequestConversationEvidence(stableWorkspaceID: stableID)
+                guard !Task.isCancelled, let self, let workspace, workspace.stableId == stableID,
+                      self.workspace(forRuntimeOrStableWorkspaceID: stableID.uuidString) === workspace else { return }
+                workspace.replayPullRequestActivity(evidence)
+            } catch {
+                self?.pullRequestHistoryRequested.remove(stableID)
+                if !(error is CancellationError) {
+                    StartupBreadcrumbLog.append("workspace.pullRequestHistory.readFailed", fields: [
+                        "workspace_id": stableID.uuidString, "error_type": String(reflecting: type(of: error)),
+                    ])
+                }
+            }
+        }
+        pullRequestHistoryTail = task
+        trackBackgroundTask(task)
     }
 
     func waitForBackgroundTasks() async {

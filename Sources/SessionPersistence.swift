@@ -244,16 +244,6 @@ struct SessionLogEntrySnapshot: Codable, Sendable {
     var timestamp: TimeInterval
 }
 
-struct SessionProgressSnapshot: Codable, Sendable {
-    var value: Double
-    var label: String?
-}
-
-struct SessionGitBranchSnapshot: Codable, Sendable {
-    var branch: String
-    var isDirty: Bool
-}
-
 enum SurfaceResumeApprovalPolicy: String, Codable, CaseIterable, Sendable {
     case manual
     case prompt
@@ -1826,6 +1816,12 @@ struct SessionWorkspaceSnapshot: Codable, Sendable {
     /// User-defined per-workspace environment variables (issue #5995). Optional
     /// with a `nil` default so manifests written before this field decode cleanly.
     var environment: [String: String]? = nil
+    struct PullRequestActivity: Codable, Sendable {
+        let url: URL
+        let lastMentionedAt: Date
+    }
+    /// PR identities and their latest observed activity, retained across restoration.
+    var pullRequestActivity: [PullRequestActivity]? = nil
 }
 
 extension SessionWorkspaceSnapshot: WorkspaceSessionRemoteRestoreSnapshot {}

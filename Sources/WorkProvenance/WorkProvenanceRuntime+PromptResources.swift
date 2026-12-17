@@ -25,7 +25,7 @@ extension WorkProvenanceRuntime {
                 guard isCurrent(), let workspace, let manager else { return false }
                 manager.refreshSubmittedPullRequestMentionIfNeeded(
                     workspaceId: workspace.id,
-                    record: workspace.recordSubmittedPullRequestMention(prompt, surfaceId: surfaceID)
+                    record: workspace.recordSubmittedPullRequestMention(prompt, surfaceId: surfaceID, recordActivity: false)
                 )
                 return true
             }
