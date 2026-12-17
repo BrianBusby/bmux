@@ -28,6 +28,22 @@ struct WorkspacePullRequestActivityTests {
         #expect(restored.sidebarPullRequestsInDisplayOrder().map(\.number) == [101, 102])
     }
 
+    @Test func restoredPullRequestKeepsMergedMetadata() throws {
+        let manager = TabManager()
+        let workspace = manager.tabs[0]
+        let panel = try #require(workspace.focusedPanelId)
+        let url = try #require(URL(string: "https://github.com/example/project/pull/101"))
+        workspace.recordPullRequestActivity(in: url.absoluteString)
+        workspace.updatePanelPullRequest(panelId: panel, number: 101, title: "Fix the roof", label: "PR", url: url, ownerLogin: "reviewer", status: .merged)
+        let snapshot = workspace.sessionSnapshot(includeScrollback: false)
+        let restored = manager.addWorkspace(select: false)
+        restored.restoreSessionSnapshot(snapshot)
+        let row = try #require(restored.sidebarPullRequestsInDisplayOrder().first)
+        #expect(row.status == .merged)
+        #expect(row.title == "Fix the roof")
+        #expect(row.ownerLogin == "reviewer")
+    }
+
     @Test func olderConversationEvidenceDoesNotDisplaceNewerPullRequest() {
         let manager = TabManager()
         let workspace = manager.tabs[0]
