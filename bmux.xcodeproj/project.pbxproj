@@ -1514,6 +1514,7 @@
 		A5001670 /* SessionRestoredTerminalCommandStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5001671 /* SessionRestoredTerminalCommandStore.swift */; };
 		C54860090000000000000001 /* SessionRestoreIdentityExclusions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C54860090000000000000002 /* SessionRestoreIdentityExclusions.swift */; };
 		A50016B1A1B2C3D4E5F60718 /* SessionSnapshotDebugBenchmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50016B0A1B2C3D4E5F60718 /* SessionSnapshotDebugBenchmark.swift */; };
+		AC5100000000000000000009 /* SessionStatusEntrySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5100000000000000000010 /* SessionStatusEntrySnapshot.swift */; };
 		F5390002A1B2C3D4E5F60718 /* SessionTranscriptDisplayRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5390003A1B2C3D4E5F60718 /* SessionTranscriptDisplayRow.swift */; };
 		F5330002A1B2C3D4E5F60718 /* SessionTranscriptTurnCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5330003A1B2C3D4E5F60718 /* SessionTranscriptTurnCard.swift */; };
 		F5360002A1B2C3D4E5F60718 /* SessionTranscriptTurnCardList.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5360003A1B2C3D4E5F60718 /* SessionTranscriptTurnCardList.swift */; };
@@ -3767,6 +3768,7 @@
 		A5001671 /* SessionRestoredTerminalCommandStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionRestoredTerminalCommandStore.swift; sourceTree = "<group>"; };
 		C54860090000000000000002 /* SessionRestoreIdentityExclusions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionRestoreIdentityExclusions.swift; sourceTree = "<group>"; };
 		A50016B0A1B2C3D4E5F60718 /* SessionSnapshotDebugBenchmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/SessionSnapshotDebugBenchmark.swift; sourceTree = "<group>"; };
+		AC5100000000000000000010 /* SessionStatusEntrySnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStatusEntrySnapshot.swift; sourceTree = "<group>"; };
 		F5390003A1B2C3D4E5F60718 /* SessionTranscriptDisplayRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTranscriptDisplayRow.swift; sourceTree = "<group>"; };
 		F5330003A1B2C3D4E5F60718 /* SessionTranscriptTurnCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTranscriptTurnCard.swift; sourceTree = "<group>"; };
 		F5360003A1B2C3D4E5F60718 /* SessionTranscriptTurnCardList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTranscriptTurnCardList.swift; sourceTree = "<group>"; };
@@ -5166,6 +5168,7 @@
 				3A07C31F6E5F4B2F9B7F0B7E /* IMessageModeGroupSortSettings.swift */,
 				1A1B2C3D4E5F607180000002 /* WorkspacePromptSubmit.swift */,
 				AC5100000000000000000004 /* SessionGitBranchSnapshot.swift */,
+				AC5100000000000000000010 /* SessionStatusEntrySnapshot.swift */,
 				AC5100000000000000000008 /* SessionProgressSnapshot.swift */,
 				AC5100000000000000000002 /* Workspace+PullRequestActivity.swift */,
 				CE0E07300000000000000002 /* WorkspacePromptSubmit+SessionID.swift */,
@@ -8077,6 +8080,7 @@
 				A5001670 /* SessionRestoredTerminalCommandStore.swift in Sources */,
 				C54860090000000000000001 /* SessionRestoreIdentityExclusions.swift in Sources */,
 				A50016B1A1B2C3D4E5F60718 /* SessionSnapshotDebugBenchmark.swift in Sources */,
+				AC5100000000000000000009 /* SessionStatusEntrySnapshot.swift in Sources */,
 				F5390002A1B2C3D4E5F60718 /* SessionTranscriptDisplayRow.swift in Sources */,
 				F5330002A1B2C3D4E5F60718 /* SessionTranscriptTurnCard.swift in Sources */,
 				F5360002A1B2C3D4E5F60718 /* SessionTranscriptTurnCardList.swift in Sources */,

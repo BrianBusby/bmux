@@ -2386,7 +2386,7 @@ roadmap:
       execution:
         assignment: complete
         assigned_to: bmux
-        notes: Workspace PR activity follow-up retains PR URLs and observed activity timestamps in local workspace session snapshots and reconstructs available linked-session evidence; historical capture is partial and metadata polling does not advance activity time.
+        notes: Workspace PR activity follow-up retains PR URLs, display metadata and observed activity timestamps in local workspace session snapshots and reconstructs available linked-session evidence; historical capture is partial and metadata polling does not advance activity time.
       delivery_status: merged
       acceptance_status: accepted
       evidence:

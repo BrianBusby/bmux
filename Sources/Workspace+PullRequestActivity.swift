@@ -91,6 +91,16 @@ extension Workspace {
         pullRequestActivity = []
         pullRequestActivityDates = [:]
         replayPullRequestActivity(entries.reversed().map { ($0.lastMentionedAt, $0.url.absoluteString) })
+        for entry in entries {
+            guard let index = pullRequestActivity.firstIndex(where: { $0.url == entry.url }) else { continue }
+            let current = pullRequestActivity[index]
+            pullRequestActivity[index] = SidebarPullRequestState(
+                number: current.number, title: entry.title, label: entry.label ?? current.label, url: current.url,
+                ownerLogin: entry.ownerLogin, ownerURL: entry.ownerURL, ownerAvatarURL: entry.ownerAvatarURL,
+                status: entry.status.flatMap(SidebarPullRequestStatus.init(rawValue:)) ?? .open,
+                branch: entry.branch, isStale: true
+            )
+        }
     }
 
 }

@@ -229,14 +229,6 @@ struct SessionSidebarSnapshot: Codable, Sendable {
     var width: Double?
 }
 
-struct SessionStatusEntrySnapshot: Codable, Sendable {
-    var key: String
-    var value: String
-    var icon: String?
-    var color: String?
-    var timestamp: TimeInterval
-}
-
 struct SessionLogEntrySnapshot: Codable, Sendable {
     var message: String
     var level: String
@@ -1819,6 +1811,13 @@ struct SessionWorkspaceSnapshot: Codable, Sendable {
     struct PullRequestActivity: Codable, Sendable {
         let url: URL
         let lastMentionedAt: Date
+        var title: String? = nil
+        var label: String? = nil
+        var ownerLogin: String? = nil
+        var ownerURL: URL? = nil
+        var ownerAvatarURL: URL? = nil
+        var status: String? = nil
+        var branch: String? = nil
     }
     /// PR identities and their latest observed activity, retained across restoration.
     var pullRequestActivity: [PullRequestActivity]? = nil

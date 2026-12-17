@@ -6,5 +6,6 @@ struct WorkProvenancePromptWorkspaceActions {
     let stableWorkspaceID: UUID
     let surfaceID: UUID
     let isCurrent: () -> Bool
+    let recordActivity: ([(Date, String)]) -> Void
     let applyResources: (String) -> Bool
 }

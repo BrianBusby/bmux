@@ -144,7 +144,11 @@ extension Workspace {
             gitBranch: gitBranchSnapshot,
             remote: remoteConfiguration?.sessionSnapshot(),
             environment: workspaceEnvironment.isEmpty ? nil : workspaceEnvironment,
-            pullRequestActivity: pullRequestActivity.map { .init(url: $0.url, lastMentionedAt: pullRequestActivityDates[$0.url] ?? .distantPast) }
+            pullRequestActivity: pullRequestActivity.map {
+                .init(url: $0.url, lastMentionedAt: pullRequestActivityDates[$0.url] ?? .distantPast,
+                      title: $0.title, label: $0.label, ownerLogin: $0.ownerLogin, ownerURL: $0.ownerURL,
+                      ownerAvatarURL: $0.ownerAvatarURL, status: $0.status.rawValue, branch: $0.branch)
+            }
         )
     }
 

@@ -118,6 +118,13 @@ final class WorkProvenancePromptEvidenceCoordinator {
         }
         guard generation == startedGeneration, !Task.isCancelled else { return }
         if let stableWorkspaceID { refreshDisplay(stableWorkspaceID) }
+        if let actions, actions.stableWorkspaceID == stableWorkspaceID, actions.isCurrent(), isCurrentSession() {
+            let evidence: [(Date, String)] = messages.compactMap { message in
+                guard message.role == .user, case .prose(let prose) = message.kind else { return nil }
+                return (message.timestamp, prose.text)
+            }
+            actions.recordActivity(evidence)
+        }
         guard let actions, let attempt, baselineReadSucceeded,
               resourcesByPanel[attempt.key]?.revision == attempt.revision,
               actions.isCurrent(), isCurrentSession(), let displayStore else { return }
