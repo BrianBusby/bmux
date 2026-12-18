@@ -252,8 +252,8 @@ app-server, then starts the original Codex TUI with `--remote`. It does not repl
 The TUI creates its new thread on that host; Chat binds only when the dedicated host reports exactly one loaded thread. Both clients use that same live owner.
 The provider process, TUI process, provider thread, and PE identity remain distinct.
 
-The implementation gates controls to exact empirically tested Codex versions
-0.154.0, 0.161.0 and 0.162.0 (see the October 8 and 9 compatibility evidence below). It uses a
+Connected sessions require the exact managed Codex release, currently 0.178.0.
+The earlier version probes below document previous releases. bmux uses a
 random capability token in a private file, verifies that an unauthenticated
 WebSocket handshake receives HTTP 401, and only then initializes its native
 `URLSessionWebSocketTask`. The token is never sent through the webview bridge,
@@ -539,3 +539,21 @@ publishes it, and reuses it offline. Explicit custom PATH and ordinary shell
 commands keep their prior behavior. Shared-control capabilities remain gated;
 new runtime pins require compatibility proof, not a semantic-version assumption.
 See [implementation and verification notes](../implementation-notes/managed-codex-runtime.md).
+
+### Codex 0.178.0 compatibility (December 18, 2026)
+
+Codex 0.162.0 requested the entire plugin catalog to populate terminal mentions.
+The observed response exceeded the terminal client's 128 MiB WebSocket limit.
+After each reconnect the terminal repeated the request and paused input again.
+Codex 0.178.0 requests only installed plugins for mentions. The same account
+returned about 48 KiB and the connection accepted a follow-up request.
+
+An isolated 0.178.0 terminal and a second client shared one thread with a local
+model stub. The host rejected unauthenticated access with HTTP 401. The second
+client queued a message. The host accepted steering for the active turn and
+rejected a stale turn ID.
+The second client queued another message and reconnected to the original thread.
+All three accepted message IDs appeared once in completed turns. The terminal
+received the response. bmux’s native installer also verified and reused the
+Apple silicon package. Its Swift client completed account, configuration, model,
+installed plugin and loaded thread reads.
