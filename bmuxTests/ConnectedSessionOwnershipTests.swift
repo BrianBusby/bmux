@@ -60,13 +60,14 @@ import Testing
     }
 
     @Test func validatedVersionRetainsActualProviderMetadata() async throws {
-        let version = "0.162.0"
+        let version = "0.178.0"
         _ = try await launchedArguments(model: "hidden-valid", version: version)
     }
 
-    @Test func unvalidatedVersionDoesNotStartConnectedHost() async throws {
+    @Test(arguments: ["0.162.0", "0.179.0"])
+    func unvalidatedVersionDoesNotStartConnectedHost(version: String) async throws {
         await #expect(throws: CodexControlError.unsupported) {
-            _ = try await launchedArguments(model: "hidden-valid", version: "0.163.0", expectsConnection: false)
+            _ = try await launchedArguments(model: "hidden-valid", version: version, expectsConnection: false)
         }
     }
 
@@ -75,7 +76,7 @@ import Testing
     private func launchedArguments(model: String, effort: String = "xhigh", accountType: String = "chatgpt",
                                    provider: String = "openai", catalogOverride: String? = nil,
                                    configuration: ConnectedCodexLaunchConfiguration = .init(),
-                                   version: String = "0.162.0", expectsConnection: Bool = true) async throws -> [String] {
+                                   version: String = ManagedCodexRelease.validated.version, expectsConnection: Bool = true) async throws -> [String] {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("connected-model-\(UUID())")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
