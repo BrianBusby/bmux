@@ -96,7 +96,7 @@ import Testing
         #expect(try FileManager.default.contentsOfDirectory(atPath: installed.path) == [release.directoryName])
     }
 
-    private func fixture(in root: URL, actualVersion: String = "0.162.0") async throws -> (URL, ManagedCodexRelease) {
+    private func fixture(in root: URL, actualVersion: String = ManagedCodexRelease.validated.version) async throws -> (URL, ManagedCodexRelease) {
         let package = root.appendingPathComponent("package")
         let bin = package.appendingPathComponent("bin")
         let resources = package.appendingPathComponent("codex-resources")
@@ -117,7 +117,7 @@ import Testing
             arguments: ["-czf", archive.path, "-C", package.path, "."], timeout: 10)
         try #require(result.exitStatus == 0)
         let hash = SHA256.hash(data: try Data(contentsOf: archive)).map { String(format: "%02x", $0) }.joined()
-        return (archive, ManagedCodexRelease(version: "0.162.0", target: "fixture", archiveSHA256: hash,
+        return (archive, ManagedCodexRelease(version: ManagedCodexRelease.validated.version, target: "fixture", archiveSHA256: hash,
             archiveURL: URL(string: "https://example.invalid/codex.tar.gz")!))
     }
 }

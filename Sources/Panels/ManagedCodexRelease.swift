@@ -12,12 +12,12 @@ struct ManagedCodexRelease: Sendable {
     static var validated: ManagedCodexRelease {
 #if arch(arm64)
         let target = "aarch64-apple-darwin"
-        let digest = "5809ee90a9c3b59d438bb2663aefa0b43d86f825438b65d4504b31f82343628b"
+        let digest = "a039520624ee9051173c11d88c46a3623d8820e17315176586573b2d3b651f8a"
 #else
         let target = "x86_64-apple-darwin"
-        let digest = "928b421103f339683d0d9f8a648f7b591ae4be907cbd8a5418dda319ff2bbd3c"
+        let digest = "6350e06b4d66e6a93bd88eb47db88a8f2081a325a67d3a76763513c8431d1870"
 #endif
-        let version = "0.162.0"
+        let version = "0.178.0"
         return ManagedCodexRelease(version: version, target: target, archiveSHA256: digest,
             archiveURL: URL(string: "https://github.com/openai/codex/releases/download/rust-v\(version)/codex-package-\(target).tar.gz")!)
     }

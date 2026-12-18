@@ -22,8 +22,9 @@ The existing terminal ownership, hook routing and single-thread checks remain.
 
 ## Decision
 
-Pin the complete official Codex 0.162.0 package, the version already empirically
-verified for shared control. Store it under
+Pin the complete official Codex 0.178.0 package. The
+[shared-control verification](../product/shared-session-control-decision.md#codex-01780-compatibility-december-18-2026)
+covers terminal startup with a large plugin catalog and reconnect behavior. Store it under
 `~/Library/Application Support/bmux/runtimes/codex/<version>-<target>/`.
 Acquire on first use with a bounded download, verify the release's SHA-256 before
 extracting, check the executable version, and publish by atomic directory rename.
