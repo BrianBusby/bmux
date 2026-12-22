@@ -71,7 +71,7 @@
 .chat-markdown :is(a, .md-file), .chat-markdown .md-path, .chat-markdown :not(pre) > code { white-space: nowrap; }
 .chat-markdown :is(a, .md-file) :is(code, strong, em) { color: inherit; }
 .chat-markdown ul { padding-inline-start: 2ch; list-style: "• " outside; }
-.chat-markdown ol { padding-inline-start: 3ch; list-style: decimal outside; }
+.chat-markdown ol { list-style: decimal outside; }
 .chat-markdown ul > li::marker { color: var(--md-bullet); }
 .chat-markdown ol > li::marker { color: var(--md-list-num); }
 .chat-markdown .task-list-item { padding-inline-start: 4ch; }

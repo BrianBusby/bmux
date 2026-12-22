@@ -70,6 +70,12 @@ struct SettingsFileBooleanMapping {
     let defaultsKey: String
     let invalidPath: String?
 
+    static let fileEditorWordWrap = SettingsFileBooleanMapping(
+        jsonKey: "wordWrap",
+        defaultsKey: FilePreviewWordWrapSettings.key,
+        invalidPath: "fileEditor.wordWrap"
+    )
+
     init(jsonKey: String, defaultsKey: String, invalidPath: String? = nil) {
         self.jsonKey = jsonKey
         self.defaultsKey = defaultsKey

@@ -426,8 +426,11 @@ final class SavingTextView: NSTextView {
 }
 
 extension FilePreviewPanel {
+    var textView: NSTextView? {
+        focusCoordinator.endpoint(for: .textEditor) as? NSTextView
+    }
+
     func attachTextView(_ textView: NSTextView) {
-        self.textView = textView
         focusCoordinator.register(root: textView, primaryResponder: textView, intent: .textEditor)
         revealPendingChatTarget()
     }

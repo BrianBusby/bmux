@@ -15,6 +15,12 @@ type Props = {
 };
 
 const components: Components = {
+  ol: ({ node, start = 1, children }) => {
+    // Outside markers share the gutter. Size it for the widest number in this list.
+    const count = node?.children.filter(child => child.type === "element" && child.tagName === "li").length ?? 1;
+    const digits = String(start + count - 1).length;
+    return <ol start={start} style={{ paddingInlineStart: `${digits + 2}ch` }}>{children}</ol>;
+  },
   img: ({ alt }) => <>{alt}</>,
   input: ({ checked }) => <span className="md-task">{checked ? "[x]" : "[ ]"}</span>,
   table: ({ children }) => <div className="md-table"><table>{children}</table></div>,

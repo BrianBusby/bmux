@@ -464,32 +464,10 @@ public struct AppSection: View {
             }
             SettingsCardDivider()
 
-            SettingsCardRow(
-                configurationReview: .json("fileEditor.chatLinks"),
-                String(localized: "settings.app.chatLinks", defaultValue: "Open Chat File Links With")
-            ) {
-                Picker("", selection: Binding(get: { chatLinks.current }, set: { chatLinks.set($0) })) {
-                    Text(String(localized: "settings.app.chatLinks.bmux", defaultValue: "bmux File Preview")).tag("bmux")
-                    Text(String(localized: "settings.app.chatLinks.vscode", defaultValue: "VS Code")).tag("vscode")
-                    Text(String(localized: "settings.app.chatLinks.cursor", defaultValue: "Cursor")).tag("cursor")
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .accessibilityIdentifier("SettingsChatFileLinksPicker")
-            }
-            SettingsCardDivider()
-
-            // File Editor Word Wrap
-            SettingsCardRow(
-                configurationReview: .json("fileEditor.wordWrap"),
-                String(localized: "settings.app.fileEditorWordWrap", defaultValue: "File Editor Word Wrap"),
-                subtitle: String(localized: "settings.app.fileEditorWordWrap.subtitle", defaultValue: "Wrap long lines at the editor's right edge instead of scrolling horizontally. Applies to the plain-text file editor.")
-            ) {
-                Toggle("", isOn: Binding(get: { fileEditorWordWrap.current }, set: { fileEditorWordWrap.set($0) }))
-                    .labelsHidden()
-                    .controlSize(.small)
-                    .accessibilityIdentifier("SettingsFileEditorWordWrapToggle")
-            }
+            FileEditorSettingsRows(
+                chatLinks: Binding(get: { chatLinks.current }, set: { chatLinks.set($0) }),
+                wordWrap: Binding(get: { fileEditorWordWrap.current }, set: { fileEditorWordWrap.set($0) })
+            )
             SettingsCardDivider()
 
             // iMessage Mode
