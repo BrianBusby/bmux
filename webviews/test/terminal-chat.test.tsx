@@ -17,7 +17,7 @@ test("read-only Chat renders authoritative content without terminal action butto
     return { ok: true, value: { status: "observed", sessionId: "thread", workspaceId: "workspace", surfaceId: "surface",
       history: { has_more: false, source_revision: sourceRevision, messages: [
         { id: "prompt", seq: 1, role: "user", kind: { type: "prose", text: "Review the roof inspection" } },
-        { id: "answer", seq: 2, role: "agent", kind: { type: "prose", text: "<script>unsafe()</script> Ready" } },
+        { id: "answer", seq: 2, role: "agent", kind: { type: "prose", text: "### Verification\n\n- **Ready** with `handleSyncBlur`\n- [Header](src/Header.tsx:268)\n\n<script>unsafe()</script>" } },
         { id: "tool", seq: 3, role: "agent", kind: { type: "terminal", command: "cat report.txt", output: "Inspection complete\n".repeat(1000), exit_code: 0 } },
       ] } } };
   } } } } });
@@ -27,6 +27,11 @@ test("read-only Chat renders authoritative content without terminal action butto
   try {
     await act(async () => root.render(<TerminalChatSurface context={context} />));
     expect(dom.window.document.body.textContent).toContain("Review the roof inspection");
+    const answer = dom.window.document.querySelector(".terminal-chat-agent .terminal-chat-prose")!;
+    expect(answer.querySelector("h3")?.textContent).toBe("### Verification");
+    expect(answer.querySelectorAll("li")).toHaveLength(2);
+    expect(answer.querySelector("strong")?.textContent).toBe("Ready");
+    expect(answer.querySelector("code")?.textContent).toBe("handleSyncBlur");
     expect(dom.window.document.querySelector("script")).toBeNull();
     expect(dom.window.document.querySelector("textarea,input,[contenteditable=true]")).toBeNull();
     expect(dom.window.document.querySelector("details summary")?.textContent).toContain("Completed");
