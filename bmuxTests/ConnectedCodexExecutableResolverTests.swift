@@ -1,4 +1,5 @@
 import BmuxAgentChat
+import BmuxFoundation
 import Foundation
 import Testing
 #if canImport(bmux_DEV)
@@ -8,6 +9,30 @@ import Testing
 #endif
 
 @Suite struct ConnectedCodexExecutableResolverTests {
+    private struct TimedOutShell: CommandRunning {
+        func run(directory: String, executable: String, arguments: [String], timeout: TimeInterval?) async -> CommandResult {
+            CommandResult(stdout: nil, stderr: nil, exitStatus: nil, timedOut: true, executionError: nil)
+        }
+    }
+
+    @Test func managedLaunchKeepsItsExecutableAndEnvironmentWhenShellTimesOut() async throws {
+        let environment = ["SHELL": "/bin/zsh", "PATH": "/usr/bin:/bin", "LANG": "en_US.UTF-8"]
+        let managed = URL(fileURLWithPath: "/managed/bin/codex")
+        let resolver = ConnectedCodexExecutableResolver(environment: environment, commands: TimedOutShell())
+
+        let plan = try await resolver.resolve(workingDirectory: "/tmp", managedExecutable: managed)
+
+        #expect(plan.executableURL == managed)
+        #expect(plan.environment == environment)
+    }
+
+    @Test func shellTimeoutCannotSelectAnUnmanagedExecutable() async {
+        let resolver = ConnectedCodexExecutableResolver(environment: ["SHELL": "/bin/zsh"], commands: TimedOutShell())
+        await #expect(throws: CodexControlError.disconnected) {
+            _ = try await resolver.resolve(workingDirectory: "/tmp")
+        }
+    }
+
     @Test func managedRuntimeSurvivesGlobalUpdateAndRemoval() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

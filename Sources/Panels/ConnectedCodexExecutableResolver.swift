@@ -21,9 +21,15 @@ struct ConnectedCodexExecutableResolver: Sendable {
         let shellName = URL(fileURLWithPath: shell).resolvingSymlinksInPath().lastPathComponent
         let flags = ["csh", "tcsh"].contains(shellName) ? ["-i", "-c"] : ["-lic"]
         // The script is fixed, never derived from recorded commands. Capture only PATH, not secrets from the environment.
-        let output = await commands.runStandardOutput(directory: workingDirectory, executable: shell,
+        let result = await commands.run(directory: workingDirectory, executable: shell,
             arguments: flags + ["printf '\\000BMUX_CODEX_PATH\\000'; /usr/bin/printenv PATH"], timeout: 5)
-        guard let output, output.utf8.count <= 65_536,
+        try Task.checkCancellation()
+        // The verified binary needs the shell's PATH only for subprocess tools.
+        if result.timedOut, let managedExecutable {
+            return AgentSessionLaunchPlan(provider: .codex, executableURL: managedExecutable, arguments: [], environment: environment)
+        }
+        guard result.executionError == nil, !result.timedOut, result.exitStatus == 0,
+              let output = result.stdout, output.utf8.count <= 65_536,
               let marker = output.range(of: "\0BMUX_CODEX_PATH\0", options: .backwards) else {
             throw CodexControlError.disconnected
         }
