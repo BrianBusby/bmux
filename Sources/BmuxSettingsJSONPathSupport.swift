@@ -456,6 +456,7 @@ extension BmuxSettingsFileStore {
         "markdown.maxWidth",
         "canvas.paneGap",
         "canvas.snappingEnabled",
+        "fileEditor.chatLinks",
         "fileEditor.wordWrap",
         "fileExplorer.doubleClickAction",
         "shortcuts.bindings",

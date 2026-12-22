@@ -71,6 +71,9 @@ struct TerminalChatWebRenderer: NSViewRepresentable {
         var chatTheme = matteTheme.map(AgentSessionWebTheme.matte) ?? .resolve(appearance: appearance)
         chatTheme.terminalFontFamily = fontFamily
         chatTheme.terminalFontSize = fontSize
+        let cellPixels = panel.hostedView.surfaceView.cellSize.height
+        let scale = host.window?.backingScaleFactor ?? panel.hostedView.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+        if cellPixels > 0 { chatTheme.terminalLineHeight = cellPixels / scale }
         coordinator.bind(
             panelId: panel.id, workspaceId: panel.workspaceId, stableWorkspaceId: panel.workspaceId,
             workProvenanceRuntime: nil, rendererKind: .react, initialProviderID: .codex,

@@ -672,6 +672,12 @@ final class BmuxSettingsFileStore {
         sourcePath: String,
         snapshot: inout ResolvedSettingsSnapshot
     ) {
+        let key = FileEditorCatalogSection().chatLinks
+        if let value = jsonString(section["chatLinks"]), ["bmux", "vscode", "cursor"].contains(value) {
+            snapshot.managedUserDefaults[key.userDefaultsKey] = .string(value)
+        } else if section.keys.contains("chatLinks") {
+            logInvalid("fileEditor.chatLinks", sourcePath: sourcePath)
+        }
         if let value = jsonBool(section["wordWrap"]) {
             snapshot.managedUserDefaults[FilePreviewWordWrapSettings.key] = .bool(value)
         } else if section.keys.contains("wordWrap") {

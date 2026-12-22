@@ -12,6 +12,7 @@ extension AgentSessionWebRendererCoordinator {
             "chatUnavailable": String(localized: "agentSession.chat.chatUnavailable", defaultValue: "Conversation unavailable"),
             "chatInteract": String(localized: "agentSession.chat.chatInteract", defaultValue: "Interact in Terminal"),
             "chatConnected": String(localized: "agentSession.chat.chatConnected", defaultValue: "Connected to Codex"),
+            "chatFileUnavailable": String(localized: "agentSession.chat.fileUnavailable", defaultValue: "Could not open this file in the selected editor."),
             "chatConversation": String(localized: "agentSession.chat.chatConversation", defaultValue: "Conversation"),
             "chatPartial": String(localized: "agentSession.chat.chatPartial", defaultValue: "Partial history · showing the latest 500 messages. Earlier content is outside this view."),
             "chatReadOnly": String(localized: "agentSession.chat.chatReadOnly", defaultValue: "Read-only · no verified control connection to this CLI. Use Terminal for prompts, approvals, and interruption."),

@@ -30,6 +30,7 @@ export type TerminalChatSnapshot = {
   control?: ConnectedControl;
   status: "loading" | "observed" | "ended" | "unavailable";
   reason?: "ambiguous" | "unassociated" | "historyUnavailable";
+  directory?: string;
   sessionId?: string;
   workspaceId?: string;
   surfaceId?: string;
@@ -38,6 +39,7 @@ export type TerminalChatSnapshot = {
 export type TerminalChatState = {
   control?: ConnectedControl;
   status: "loading" | "observed" | "ended" | "stale" | "unavailable";
+  directory?: string;
   sessionId?: string;
   messages: ObservedMessage[];
   partial: boolean;
@@ -75,7 +77,7 @@ export function reconcileTerminalChat(previous: TerminalChatState, snapshot: Ter
   const byId = new Map(snapshot.history.messages.map(message => [message.id, message]));
   const ordered = [...byId.values()].sort((a, b) => a.seq - b.seq);
   return {
-    status: snapshot.status, control, sessionId: snapshot.sessionId, observedTurn: snapshot.history.observed_turn, sourceRevision: snapshot.history.source_revision,
+    status: snapshot.status, directory: snapshot.directory, control, sessionId: snapshot.sessionId, observedTurn: snapshot.history.observed_turn, sourceRevision: snapshot.history.source_revision,
     messages: ordered.slice(-500), partial: snapshot.history.has_more || ordered.length > 500,
   };
 }

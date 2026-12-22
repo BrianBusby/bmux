@@ -27,7 +27,8 @@ test("read-only Chat renders authoritative content without terminal action butto
   try {
     await act(async () => root.render(<TerminalChatSurface context={context} />));
     expect(dom.window.document.body.textContent).toContain("Review the roof inspection");
-    const answer = dom.window.document.querySelector(".terminal-chat-agent .terminal-chat-prose")!;
+    const answer = dom.window.document.querySelector(".terminal-chat-agent .terminal-chat-prose");
+    if (!answer) throw new Error("Assistant response missing");
     expect(answer.querySelector("h3")?.textContent).toBe("### Verification");
     expect(answer.querySelectorAll("li")).toHaveLength(2);
     expect(answer.querySelector("strong")?.textContent).toBe("Ready");

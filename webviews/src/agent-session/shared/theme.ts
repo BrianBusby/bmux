@@ -17,6 +17,7 @@ const cssVariables: Record<keyof AgentSessionTheme, string | null> = {
   shadow: "--agent-shadow",
   terminalFontFamily: null,
   terminalFontSize: null,
+  terminalLineHeight: null,
 };
 
 export function applyAgentTheme(theme: AgentSessionTheme): void {
@@ -30,6 +31,8 @@ export function applyAgentTheme(theme: AgentSessionTheme): void {
   root.classList.toggle("electron-dark", theme.isDark);
   root.classList.toggle("light", !theme.isDark);
   root.style.colorScheme = theme.isDark ? "dark" : "light";
+  if (theme.terminalLineHeight) root.style.setProperty("--agent-terminal-line-height", `${theme.terminalLineHeight}px`);
+  else root.style.removeProperty("--agent-terminal-line-height");
   if (theme.terminalFontFamily && theme.terminalFontSize) {
     root.style.setProperty("--agent-terminal-font-family", `${JSON.stringify(theme.terminalFontFamily)}, monospace`);
     root.style.setProperty("--agent-terminal-font-size", `${theme.terminalFontSize}px`);

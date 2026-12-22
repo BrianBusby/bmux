@@ -454,11 +454,14 @@ final class AgentSessionWebRendererCoordinator: NSObject, WKNavigationDelegate, 
 #endif
         if terminalChatSnapshot != nil {
             switch request.method {
-            case "app.context", "terminalChat.openChat", "terminalChat.snapshot", "terminalChat.openTerminal", "terminalChat.rawOutput", "terminalChat.action", "terminalChat.draft", "terminalChat.startConnected", "provider.list": break
+            case "app.context", "terminalChat.openChat", "terminalChat.openFile", "terminalChat.snapshot", "terminalChat.openTerminal", "terminalChat.rawOutput", "terminalChat.action", "terminalChat.draft", "terminalChat.startConnected", "provider.list": break
             default: throw AgentSessionBridgeError.unsupportedMethod(request.method)
             }
         }
         switch request.method {
+        case "terminalChat.openFile":
+            try await openChatFile(request)
+            return ["opened": true]
         case "terminalChat.openChat":
             guard let onOpenChat else { throw AgentSessionBridgeError.invalidRequest }
             onOpenChat()
@@ -680,7 +683,11 @@ final class AgentSessionWebRendererCoordinator: NSObject, WKNavigationDelegate, 
             return
         }
 
-        guard terminalChatSnapshot == nil, scheme == "http" || scheme == "https",
+        if terminalChatSnapshot != nil {
+            NSWorkspace.shared.open(url)
+            return
+        }
+        guard scheme == "http" || scheme == "https",
               let app = AppDelegate.shared,
               let location = app.workspaceContainingPanel(
                   panelId: panelId,

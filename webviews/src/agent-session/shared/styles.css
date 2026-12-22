@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @import "../react/terminalChat.css";
+@import "../react/chatMarkdown.css";
 
 @source "../react/**/*.ts";
 @source "../solid/**/*.ts";
