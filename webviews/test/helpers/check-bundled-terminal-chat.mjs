@@ -53,7 +53,7 @@ async function checkBundledChat(copy) {
                 workspaceId: "workspace", surfaceId: "surface",
                 history: { has_more: false, source_revision: "original", messages: [
                   { id: "prompt", seq: 1, role: "user", kind: { type: "prose", text: "Review the roof inspection" } },
-                  { id: "answer", seq: 2, role: "agent", kind: { type: "prose", text: sample } },
+                  { id: "answer", seq: 2, role: "agent", kind: { type: "prose", text: sample + "\n\n9. Review the summary\n10. Save the report" } },
                 ] },
               } };
             case "terminalChat.openFile":
@@ -83,6 +83,10 @@ async function checkBundledChat(copy) {
     assert.equal(prose.querySelector("strong")?.textContent, "Bold");
     assert.equal(prose.querySelector("em strong")?.textContent, "important");
     assert.equal(prose.querySelectorAll("ol ul li").length, 2);
+    const ordered = prose.querySelector('ol[start="9"]');
+    assert.equal(ordered.children.length, 2);
+    // A marker crossing from 9 to 10 needs two digits plus the period and space.
+    assert.equal(dom.window.getComputedStyle(ordered).paddingInlineStart, "4ch");
     assert.equal(prose.querySelectorAll(".md-task").length, 2);
     assert.equal(prose.querySelectorAll("br").length, 1);
     assert.equal(prose.querySelectorAll("td").length, 3);
