@@ -17,6 +17,7 @@ struct AgentSessionWebTheme: Equatable {
     let danger: String
     let shadow: String
     var terminalFontFamily: String? = nil
+    var terminalLineHeight: CGFloat? = nil
     var terminalFontSize: CGFloat? = nil
 
     var dictionary: [String: Any] {
@@ -36,6 +37,7 @@ struct AgentSessionWebTheme: Equatable {
             "danger": danger,
             "shadow": shadow
         ]
+        if let terminalLineHeight { result["terminalLineHeight"] = terminalLineHeight }
         if let terminalFontFamily, let terminalFontSize {
             result["terminalFontFamily"] = terminalFontFamily
             result["terminalFontSize"] = terminalFontSize

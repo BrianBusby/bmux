@@ -42,8 +42,6 @@ struct FilePreviewTextEditor<PanelModel>: NSViewRepresentable where PanelModel: 
         textView.delegate = context.coordinator
         textView.drawsBackground = drawsBackground
         textView.string = panel.textContent
-        panel.attachTextView(textView)
-
         scrollView.documentView = textView
         textView.applyFilePreviewWordWrap(wordWrap, scrollView: scrollView)
         Self.applyTheme(
@@ -52,6 +50,7 @@ struct FilePreviewTextEditor<PanelModel>: NSViewRepresentable where PanelModel: 
             foregroundColor: themeForegroundColor,
             drawsBackground: drawsBackground
         )
+        panel.attachTextView(textView)
         return scrollView
     }
 
@@ -68,11 +67,12 @@ struct FilePreviewTextEditor<PanelModel>: NSViewRepresentable where PanelModel: 
         textView.panel = panel
         textView.applyFilePreviewTextEditorInsets()
         textView.applyFilePreviewWordWrap(wordWrap, scrollView: scrollView)
+        if textView.string != panel.textContent {
+            context.coordinator.isApplyingPanelUpdate = true
+            textView.string = panel.textContent
+            context.coordinator.isApplyingPanelUpdate = false
+        }
         panel.attachTextView(textView)
-        guard textView.string != panel.textContent else { return }
-        context.coordinator.isApplyingPanelUpdate = true
-        textView.string = panel.textContent
-        context.coordinator.isApplyingPanelUpdate = false
     }
 
     static func applyTheme(
@@ -426,9 +426,26 @@ final class SavingTextView: NSTextView {
 }
 
 extension FilePreviewPanel {
+    var textView: NSTextView? {
+        focusCoordinator.endpoint(for: .textEditor) as? NSTextView
+    }
+
     func attachTextView(_ textView: NSTextView) {
-        self.textView = textView
         focusCoordinator.register(root: textView, primaryResponder: textView, intent: .textEditor)
+        revealPendingChatTarget()
+    }
+
+    func revealChatTarget(_ target: ChatFileTarget) {
+        pendingChatTarget = target.line == nil ? nil : target
+        revealPendingChatTarget()
+    }
+
+    private func revealPendingChatTarget() {
+        guard let target = pendingChatTarget, let textView,
+              let selection = target.selection(in: textView.string) else { return }
+        pendingChatTarget = nil
+        textView.setSelectedRange(selection)
+        textView.scrollRangeToVisible(selection)
     }
 
     @discardableResult

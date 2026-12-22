@@ -47,6 +47,7 @@ extension AgentChatTranscriptService: TerminalChatReading {
             "workspaceId": workspaceID.uuidString,
             "surfaceId": surfaceID.uuidString,
             "history": payload,
+            "directory": current.workingDirectory ?? "",
             // Transcript observation is not a provider control connection.
             "connection": "ordinaryCLITranscript",
             "controlReason": "noAttachedControlTransport"

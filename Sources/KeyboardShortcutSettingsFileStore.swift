@@ -668,14 +668,14 @@ final class BmuxSettingsFileStore {
     }
 
     private func parseFileEditorSection(
-        _ section: [String: Any],
-        sourcePath: String,
-        snapshot: inout ResolvedSettingsSnapshot
+        _ section: [String: Any], sourcePath: String, snapshot: inout ResolvedSettingsSnapshot
     ) {
-        if let value = jsonBool(section["wordWrap"]) {
-            snapshot.managedUserDefaults[FilePreviewWordWrapSettings.key] = .bool(value)
-        } else if section.keys.contains("wordWrap") {
-            logInvalid("fileEditor.wordWrap", sourcePath: sourcePath)
+        applyBooleanSettings([.fileEditorWordWrap], from: section, sourcePath: sourcePath, snapshot: &snapshot)
+        let key = FileEditorCatalogSection().chatLinks
+        if let value = jsonString(section["chatLinks"]), ["bmux", "vscode", "cursor"].contains(value) {
+            snapshot.managedUserDefaults[key.userDefaultsKey] = .string(value)
+        } else if section.keys.contains("chatLinks") {
+            logInvalid("fileEditor.chatLinks", sourcePath: sourcePath)
         }
     }
 

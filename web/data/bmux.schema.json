@@ -1480,6 +1480,13 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "chatLinks": {
+          "type": "string",
+          "enum": ["bmux", "vscode", "cursor"],
+          "default": "bmux",
+          "description": "Editor for local file links in Chat.",
+          "descriptionKey": "schemaDescriptions.fileEditor.chatLinks"
+        },
         "wordWrap": {
           "type": "boolean",
           "default": false,

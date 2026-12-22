@@ -209,6 +209,7 @@ extension BmuxSettingsFileStore {
             ],
             [
                 "fileEditor": [
+                    "chatLinks": FileEditorCatalogSection().chatLinks.defaultValue,
                     "wordWrap": FilePreviewWordWrapSettings.defaultEnabled,
                 ],
             ],

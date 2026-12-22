@@ -19,6 +19,13 @@ public struct FileEditorCatalogSection: SettingCatalogSection {
         userDefaultsKey: "fileEditor.wordWrap"
     )
 
+    /// Editor used for session-local source links in the Chat tab.
+    public let chatLinks = DefaultsKey<String>(
+        id: "fileEditor.chatLinks",
+        defaultValue: "bmux",
+        userDefaultsKey: "fileEditor.chatLinks"
+    )
+
     /// Creates the file editor settings section with its default keys.
     public init() {}
 }

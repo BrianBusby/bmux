@@ -29,6 +29,7 @@ export type AgentSessionTheme = {
   danger: string;
   shadow: string;
   terminalFontFamily?: string;
+  terminalLineHeight?: number;
   terminalFontSize?: number;
 };
 
@@ -79,6 +80,7 @@ export type AgentSessionCopy = {
   chatUnavailable?: string;
   chatInteract?: string;
   chatConnected?: string;
+  chatFileUnavailable?: string;
   chatConversation?: string;
   chatPartial?: string;
   chatReadOnly?: string;

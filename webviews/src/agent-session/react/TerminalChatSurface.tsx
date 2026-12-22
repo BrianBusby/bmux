@@ -1,7 +1,7 @@
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex -- The scrollable history region must be keyboard reachable. */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { callNative } from "../shared/bridge";
-import { renderMarkdownHTML } from "../shared/markdown";
+import { ChatMarkdown } from "./ChatMarkdown";
 import { initialTerminalChat, reconcileTerminalChat, terminalCapabilities, type ObservedMessage, type TerminalChatSnapshot } from "../shared/terminalChat";
 import { terminalChatRows } from "../shared/terminalChatRows";
 import { ConnectedChatComposer } from "./ConnectedChatComposer";
@@ -63,6 +63,8 @@ export function TerminalChatSurface({ context }: { context: AppContext }) {
     if (following.current && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [state.messages]);
   const capabilities = terminalCapabilities(state.status === "observed" || state.status === "ended");
+  const working = state.observedTurn?.state === "working" || state.control?.status === "connected" && !!state.control.activeTurnId;
+  const streamingId = working && state.status !== "ended" ? state.messages.at(-1)?.id : undefined;
   const reports = turnProgressReports(state.messages, state.observedTurn, state.partial);
   const latest = reports.at(-1);
   const active = latest && (latest.progress.state === "working" || latest.progress.state === "unknown") ? latest : undefined;
@@ -103,7 +105,7 @@ export function TerminalChatSurface({ context }: { context: AppContext }) {
           ? <TerminalTurnProgress key={row.id} progress={pastReports.get(row.index)!} copy={copy} onOpenActivity={openActivity} />
           : row.kind === "commands"
             ? <CommandActivityGroup key={row.id} messages={row.messages} context={context} sessionId={state.sessionId!} />
-            : <ObservedRow key={row.id} message={row.message} context={context} sessionId={state.sessionId!} />)}
+            : <ObservedRow key={row.id} directory={state.directory} streaming={row.id === streamingId} message={row.message} context={context} sessionId={state.sessionId!} />)}
       </div>
     </section>
     {state.control ? <ConnectedChatComposer context={context} control={state.control}
@@ -131,7 +133,7 @@ function CommandActivityGroup({ messages, context, sessionId }: {
   </details>;
 }
 
-function ObservedRow({ message, context, sessionId }: { message: ObservedMessage; context: AppContext; sessionId: string }) {
+function ObservedRow({ message, context, sessionId, directory, streaming = false }: { directory?: string; streaming?: boolean; message: ObservedMessage; context: AppContext; sessionId: string }) {
   const { kind } = message;
   const copy = context.copy;
   const [limit, setLimit] = useState(8192);
@@ -141,7 +143,8 @@ function ObservedRow({ message, context, sessionId }: { message: ObservedMessage
     return <article id={`terminal-chat-row-${message.id}`} className={`terminal-chat-message terminal-chat-${message.role}`}>
       <span className="terminal-chat-role">{message.role === "user" ? copy.chatUser : copy.chatAssistant}</span>
       {message.role === "user" ? <div className="terminal-chat-prose">{kind.text?.slice(0, limit)}</div> :
-        <div className="terminal-chat-prose" dangerouslySetInnerHTML={{ __html: renderMarkdownHTML((kind.text ?? "").slice(0, limit)) }} />}
+        <ChatMarkdown source={(kind.text ?? "").slice(0, limit)} sessionId={sessionId}
+          directory={directory} streaming={streaming} unavailable={copy.chatFileUnavailable} />}
       {(kind.text?.length ?? 0) > limit && <button onClick={() => setLimit(value => value + 16384)}>{copy.showMore}</button>}
     </article>;
   }

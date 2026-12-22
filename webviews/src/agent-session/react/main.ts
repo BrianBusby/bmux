@@ -68,7 +68,11 @@ import {
 } from "./proseMirrorPromptEditor";
 import { SmartSessionSurface } from "./SmartSessionSurface";
 
-import { TerminalChatSurface } from "./TerminalChatSurface";
+// The composite webview shares Shiki with the diff viewer. Defer that bundle
+// until Chat opens. The standalone terminal shell still bundles one offline script.
+const TerminalChatSurface = React.lazy(async () => ({
+  default: (await import("./TerminalChatSurface")).TerminalChatSurface,
+}));
 
 const h = React.createElement;
 
@@ -273,20 +277,22 @@ export function AgentSessionApp() {
   // TerminalPanelView owns the workspace header and Focus/Chat/Terminal/Learnings
   // navigation. Its Chat tab mounts this renderer only for the conversation;
   // rendering SmartSessionSurface here would create a second rail and tab bar.
-  if (state.context?.readOnlyTerminalChat === true) {
-    return state.context ? h(TerminalChatSurface, { context: state.context }) : null;
-  }
-  if (!state.context) {
-    return null;
-  }
+  const context = state.context;
+  if (!context) return null;
+  const renderChat = () => h(
+    React.Suspense,
+    { fallback: context.copy.chatLoading },
+    h(TerminalChatSurface, { context }),
+  );
+  if (context.readOnlyTerminalChat === true) return renderChat();
   return h(
     SmartSessionSurface,
     {
-      key: state.context.stableWorkspaceId ?? state.context.workspaceId ?? "",
-      context: state.context,
+      key: context.stableWorkspaceId ?? context.workspaceId ?? "",
+      context,
       initialView: "terminal",
       isActive: true,
-      renderChat: () => h(TerminalChatSurface, { context: state.context! }),
+      renderChat,
       renderTerminal: () => h(SessionSurface, { state, dispatch, renderer: "React" }),
     },
   );

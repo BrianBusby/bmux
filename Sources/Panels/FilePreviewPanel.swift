@@ -999,7 +999,7 @@ final class FilePreviewPanel: Panel, ObservableObject, FilePreviewTextEditingPan
     private var textLoadGeneration = 0
     private var saveGeneration = 0
     private var activeSaveGeneration: Int?
-    weak var textView: NSTextView?
+    var pendingChatTarget: ChatFileTarget?
     let focusCoordinator: FilePreviewFocusCoordinator
     private let textLoader: @Sendable (URL) async -> FilePreviewTextLoader.Result
 
@@ -1041,7 +1041,7 @@ final class FilePreviewPanel: Panel, ObservableObject, FilePreviewTextEditingPan
 
     func close() {
         nativeViewSessions.closeAll()
-        textView = nil
+        pendingChatTarget = nil
         focusCoordinator.unregisterAll()
     }
 

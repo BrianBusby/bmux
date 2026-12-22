@@ -1,6 +1,102 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "agentSession.chat.fileUnavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open this file in the selected editor."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択したエディタでこのファイルを開けませんでした。"
+          }
+        }
+      }
+    },
+    "settings.app.chatLinks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Chat File Links With"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャットのファイルリンクを開くアプリ"
+          }
+        }
+      }
+    },
+    "settings.app.chatLinks.bmux": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bmux File Preview"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bmux ファイルプレビュー"
+          }
+        }
+      }
+    },
+    "settings.app.chatLinks.vscode": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code"
+          }
+        }
+      }
+    },
+    "settings.app.chatLinks.cursor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursor"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursor"
+          }
+        }
+      }
+    },
+    "settings.search.alias.setting.app.chat-file-links": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fileEditor.chatLinks chat files VS Code Cursor preview"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fileEditor.chatLinks チャット ファイル VS Code Cursor プレビュー"
+          }
+        }
+      }
+    },
     "agentSession.chat.configuredStartFailed": {
       "localizations": {
         "en": {
