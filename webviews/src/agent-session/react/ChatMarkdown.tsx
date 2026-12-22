@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { PureComponent } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { callNative } from "../shared/bridge";
@@ -41,15 +41,16 @@ function safeDestination(value: string, key: string) {
   return value;
 }
 
-export const ChatMarkdown = memo(function ChatMarkdown({ source, sessionId, directory, streaming, unavailable }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
-  useLayoutEffect(() => {
-    const root = ref.current;
+// The offline terminal shell is built without React Compiler. Skip parsing
+// unchanged messages when the terminal sends its next full history snapshot.
+export class ChatMarkdown extends PureComponent<Props, { failed: boolean }> {
+  state = { failed: false };
+
+  private observeLists(root: HTMLDivElement | null) {
     if (!root || typeof ResizeObserver === "undefined") return;
     const lists = Array.from(root.querySelectorAll("ol,ul"));
     if (!lists.length) return;
-    if (streaming) {
+    if (this.props.streaming) {
       for (const list of lists) list.classList.remove("md-spaced");
       return;
     }
@@ -62,22 +63,26 @@ export const ChatMarkdown = memo(function ChatMarkdown({ source, sessionId, dire
     const observer = new ResizeObserver(measure);
     observer.observe(root);
     return () => observer.disconnect();
-  });
+  }
 
-  return <div ref={ref} className="terminal-chat-prose chat-markdown">
-    <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[chatMarkdown]} urlTransform={safeDestination}
-      components={{ ...components, a: ({ href, children }) => {
-        if (!href) return <>{children}</>;
-        if (/^https?:\/\//i.test(href)) return <a href={href} rel="noreferrer">{children}</a>;
-        const file = chatFileLink(href, directory);
-        if (!file) return <>{children}</>;
-        const display = displayLocation(file);
-        const label = typeof children === "string" && children.startsWith("/") ? display : children;
-        return <button type="button" className="md-file" title={display} onClick={() => {
-          setFailed(false);
-          void callNative("terminalChat.openFile", { sessionId, ...file }).catch(() => setFailed(true));
-        }}>{label}</button>;
-      } }}>{source}</Markdown>
-    {failed && <output>{unavailable}</output>}
-  </div>;
-});
+  render() {
+    const { source, sessionId, directory, unavailable } = this.props;
+    return <div ref={root => this.observeLists(root)} className="terminal-chat-prose chat-markdown">
+      <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[chatMarkdown]} urlTransform={safeDestination}
+        components={{ ...components, a: ({ href, children, node }) => {
+          if (!href) return <>{children}</>;
+          if (/^https?:\/\//i.test(href)) return <a href={href} rel="noreferrer">{children}</a>;
+          const file = chatFileLink(href, directory);
+          if (!file) return <>{children}</>;
+          const display = displayLocation(file);
+          const text = node?.children.length === 1 ? node.children[0] : undefined;
+          const label = text?.type === "text" && text.value.startsWith("/") ? display : children;
+          return <button type="button" className="md-file" title={display} onClick={() => {
+            this.setState({ failed: false });
+            void callNative("terminalChat.openFile", { sessionId, ...file }).catch(() => this.setState({ failed: true }));
+          }}>{label}</button>;
+        } }}>{source}</Markdown>
+      {this.state.failed && <output>{unavailable}</output>}
+    </div>;
+  }
+}
