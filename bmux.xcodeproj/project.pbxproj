@@ -115,6 +115,7 @@
 		A9E02000000000000000000D /* AgentSessionWebTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E01000000000000000000D /* AgentSessionWebTheme.swift */; };
 		A9F200000000000000000014 /* AgentSessionWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9F100000000000000000014 /* AgentSessionWebView.swift */; };
 		1B9E1E48F4D7C0DB68E86517 /* AgentSessionWorkspaceChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2024C63D9D32F0383CC75C3C /* AgentSessionWorkspaceChrome.swift */; };
+		A7F5C17E481847EE9B64A101 /* AgentSessionWorkspaceHeaderDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F5C17E481847EE9B64A102 /* AgentSessionWorkspaceHeaderDetails.swift */; };
 		2449E6E5FCE8096D5BF4A323 /* AgentSessionWorkspaceLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52592C7248AC72ED53FECC1 /* AgentSessionWorkspaceLink.swift */; };
 		REE0CA0000000000000000F2 /* AIAccountCredentialSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = REE0CA0000000000000000F1 /* AIAccountCredentialSources.swift */; };
 		REE0CA0000000000000000E2 /* AIAccountsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = REE0CA0000000000000000E1 /* AIAccountsClient.swift */; };
@@ -2478,6 +2479,7 @@
 		A9E01000000000000000000D /* AgentSessionWebTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panels/AgentSessionWebTheme.swift; sourceTree = "<group>"; };
 		A9F100000000000000000014 /* AgentSessionWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panels/AgentSessionWebView.swift; sourceTree = "<group>"; };
 		2024C63D9D32F0383CC75C3C /* AgentSessionWorkspaceChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panels/AgentSessionWorkspaceChrome.swift; sourceTree = "<group>"; };
+		A7F5C17E481847EE9B64A102 /* AgentSessionWorkspaceHeaderDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panels/AgentSessionWorkspaceHeaderDetails.swift; sourceTree = "<group>"; };
 		C52592C7248AC72ED53FECC1 /* AgentSessionWorkspaceLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panels/AgentSessionWorkspaceLink.swift; sourceTree = "<group>"; };
 		REE0CA0000000000000000F1 /* AIAccountCredentialSources.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIAccountCredentialSources.swift; sourceTree = "<group>"; };
 		REE0CA0000000000000000E1 /* AIAccountsClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIAccountsClient.swift; sourceTree = "<group>"; };
@@ -5602,6 +5604,7 @@
 				97DF62EEECED43548FC25AC1 /* AgentSessionPlanStepStatus.swift */,
 				6378EBEF261740208E9515DB /* AgentSessionPlanStepsView.swift */,
 				EE42559509BCEB492E09FF50 /* AgentSessionFactualProjectionEvidenceRows.swift */,
+				A7F5C17E481847EE9B64A102 /* AgentSessionWorkspaceHeaderDetails.swift */,
 				D884128910C427B802738EEF /* AgentSessionFactualProjectionModeHost.swift */,
 				D938BFA54538DFF7283C66F3 /* AgentSessionCurrentTurnOverview.swift */,
 				CE2F01010000000000000002 /* AgentSessionFactualProjectionView.swift */,
@@ -7393,6 +7396,7 @@
 				A9E02000000000000000000D /* AgentSessionWebTheme.swift in Sources */,
 				A9F200000000000000000014 /* AgentSessionWebView.swift in Sources */,
 				1B9E1E48F4D7C0DB68E86517 /* AgentSessionWorkspaceChrome.swift in Sources */,
+				A7F5C17E481847EE9B64A101 /* AgentSessionWorkspaceHeaderDetails.swift in Sources */,
 				2449E6E5FCE8096D5BF4A323 /* AgentSessionWorkspaceLink.swift in Sources */,
 				REE0CA0000000000000000F2 /* AIAccountCredentialSources.swift in Sources */,
 				REE0CA0000000000000000E2 /* AIAccountsClient.swift in Sources */,

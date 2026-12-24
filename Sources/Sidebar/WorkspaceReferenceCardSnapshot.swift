@@ -22,6 +22,15 @@ struct WorkspaceReferenceCardSnapshot: Identifiable, Equatable {
     let ownerAvatarURL: URL?
     let pullRequestOwnerLogin: String?
 
+    var branchStatus: String? {
+        let status = isDirty.map {
+            String(localized: $0 ? "sidebar.workspace.card.uncommittedChanges" : "sidebar.workspace.card.clean",
+                   defaultValue: $0 ? "uncommitted changes" : "clean")
+        }
+        let pieces = [branch, status].compactMap { $0 }
+        return pieces.isEmpty ? nil : pieces.joined(separator: " · ")
+    }
+
     var ownerInitials: String? {
         guard let words = ownerName?.split(whereSeparator: \.isWhitespace),
               let first = words.first else { return nil }
@@ -29,6 +38,13 @@ struct WorkspaceReferenceCardSnapshot: Identifiable, Equatable {
             return (String(first.prefix(1)) + String(last.prefix(1))).uppercased()
         }
         return String(first.prefix(2)).uppercased()
+    }
+
+    @MainActor
+    init(workspace: Workspace, tabManager: TabManager) {
+        let provenance = tabManager.workProvenanceRuntime?.workspaceDisplayCurrentStateSnapshot(for: workspace)
+        let title = tabManager.sidebarWorkspaceTitleResolution(for: workspace, provenanceDisplaySnapshot: provenance).title
+        self.init(workspace: workspace, provenance: provenance, workspaceTitle: title)
     }
 
     @MainActor
